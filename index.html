@@ -126,12 +126,43 @@ body[data-view="home"] .views{display:none}
 .panel .back{border:1px solid var(--line);background:none;color:var(--gold2);border-radius:999px;
   padding:.4rem 1rem;font-size:.9rem;margin-bottom:12px}
 .panel .back:hover{border-color:var(--gold)}
+/* root diagram */
+.root{border:1px solid rgba(201,162,75,.35);border-radius:16px;padding:13px 14px 12px;margin:0 0 14px;
+  background:rgba(8,7,5,.45);text-align:center}
+.root-title{font-family:Marcellus,serif;font-weight:400;font-size:1.02rem;margin:0 0 9px;color:var(--gold2)}
+.root-row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.root-name{border:1px solid var(--line);background:#1a1710;color:var(--ivory);border-radius:999px;
+  padding:.34rem .85rem;font-family:Marcellus,serif;font-size:1rem;min-height:2.3rem;transition:border-color .25s,color .25s}
+.root-name:hover{border-color:var(--gold);color:var(--gold2)}
+.root-name.big{font-size:1.12rem;padding:.4rem 1.1rem;border-color:rgba(201,162,75,.55)}
+.root-plus{color:var(--gold);font-size:1rem}
+.root-cap{color:var(--muted);font-size:.82rem;font-weight:300;line-height:1.4;margin:5px 0 0}
+.root-cap .root-inline{border:0;background:none;color:var(--gold2);padding:0;min-height:0;font-size:inherit;text-decoration:underline;text-underline-offset:3px}
+.root-line{width:1px;height:15px;margin:2px auto;background:linear-gradient(180deg,transparent,var(--gold),transparent)}
+.root-split{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:2px}
+.root-branch{border:1px solid var(--line);border-radius:14px;padding:10px 8px 11px}
+.root-branch.red{border-color:rgba(176,106,94,.55);background:rgba(143,79,67,.09)}
+.root-branch.gold{border-color:rgba(201,162,75,.55);background:rgba(201,162,75,.07)}
+.root-branch .root-cap{margin-top:4px}
+.root-arrow{color:var(--muted);font-size:.95rem;line-height:1;margin:7px 0}
+.root-fam{width:100%;border-radius:999px;padding:.5rem .6rem;font-family:Marcellus,serif;font-size:1.05rem;
+  border:1px solid;transition:filter .25s}
+.root-fam:hover{filter:brightness(1.15)}
+.root-fam.red{background:linear-gradient(180deg,#a96a5c,#7d4438);border-color:#c98a7c;color:#fff3ec}
+.root-fam.gold{background:linear-gradient(180deg,var(--gold2),var(--gold));border-color:var(--gold2);color:#171204}
+.root-fam small{display:block;font-family:Jost,sans-serif;font-size:.72rem;font-weight:400;letter-spacing:.06em;opacity:.85;margin-top:1px}
+@media(max-width:640px){.root{padding:9px 10px 8px;margin-bottom:10px}
+  .root-title{margin-bottom:6px;font-size:.98rem}
+  .root-name{font-size:.92rem;padding:.26rem .65rem;min-height:2.1rem}.root-name.big{font-size:1rem;padding:.3rem .9rem}
+  .root-cap{font-size:.76rem;line-height:1.35;margin-top:3px}.root-line{height:9px}
+  .root-split{gap:8px}.root-branch{padding:7px 6px 8px}.root-arrow{margin:4px 0}
+  .root-fam{font-size:.98rem;padding:.4rem .35rem}.root-fam small{font-size:.64rem}}
 .cgroup{margin-top:14px}
 .cgroup h3{margin:0 0 7px;font-size:.7rem;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);font-weight:500}
 body[data-view="home"] .legend,body[data-view="connected"] .legend,
 body[data-view="home"] .controls,body[data-view="connected"] .controls{display:none}
-@media(max-width:640px){.panel-wrap{padding-top:172px}.panel{padding:16px 16px 12px}
-  .panel h2{font-size:1.28rem}.panel .lead{margin:6px 0 12px}
+@media(max-width:640px){.panel-wrap{padding-top:158px}.panel{padding:14px 16px 12px}
+  .panel h2{font-size:1.28rem}.panel .lead{margin:5px 0 10px;font-size:.96rem;line-height:1.4}
   .doors{gap:8px}.door{padding:10px 13px}.door .dt{font-size:1.12rem}
   .panel .note{margin-top:10px}}
 /* ---------- person card ---------- */
@@ -199,14 +230,45 @@ body[data-view="home"] .controls,body[data-view="connected"] .controls{display:n
 <div class="panel-wrap" id="homePanel">
   <section class="panel" aria-label="Start here">
     <h2>Hastinapura — <em>the kingdom</em></h2>
-    <p class="lead">Two cousin families wanted the same throne. Start with one family, not the whole tree.</p>
+    <p class="lead">One royal family. Two brother families fight for this one throne. Tap any name.</p>
+    <div class="root" aria-label="Where the family starts">
+      <h3 class="root-title">Where it starts</h3>
+      <div class="root-row">
+        <button class="root-name" data-root="shantanu">Shantanu</button>
+        <span class="root-plus" aria-hidden="true">+</span>
+        <button class="root-name" data-root="satyavati">Satyavati</button>
+      </div>
+      <p class="root-cap">King and queen of Hastinapura</p>
+      <div class="root-line" aria-hidden="true"></div>
+      <div class="root-row">
+        <button class="root-name big" data-root="vyasa">Vyasa</button>
+      </div>
+      <p class="root-cap">Satyavati's son by the sage <button class="root-inline" data-root="parashara">Parashara</button>. At her request he fathered sons for the widows of <button class="root-inline" data-root="vichitravirya">Vichitravirya</button>, Shantanu &amp; Satyavati's son.</p>
+      <div class="root-line" aria-hidden="true"></div>
+      <p class="root-cap" style="margin:0 0 8px"><strong style="color:var(--ivory);font-weight:500">Two half-brothers</strong> — same father, Vyasa; different mothers</p>
+      <div class="root-split">
+        <div class="root-branch red">
+          <button class="root-name" data-root="dhritarashtra">Dhritarashtra</button>
+          <p class="root-cap">mother <button class="root-inline" data-root="ambika">Ambika</button></p>
+          <div class="root-arrow" aria-hidden="true">↓</div>
+          <button class="root-fam red" data-door="kaurava">Kauravas<small>RED SIDE · 100 BROTHERS</small></button>
+        </div>
+        <div class="root-branch gold">
+          <button class="root-name" data-root="pandu">Pandu</button>
+          <p class="root-cap">mother <button class="root-inline" data-root="ambalika">Ambalika</button></p>
+          <div class="root-arrow" aria-hidden="true">↓</div>
+          <button class="root-fam gold" data-door="pandava">Pandavas<small>GOLD SIDE · 5 BROTHERS</small></button>
+        </div>
+      </div>
+      <p class="root-cap" style="margin-top:9px">So the Kauravas and Pandavas are cousins — and both claim Hastinapura.</p>
+    </div>
     <div class="doors">
       <button class="door gold" data-door="pandava"><span class="dot"></span>
-        <span><span class="dt">Pandavas</span>
+        <span><span class="dt">Pandavas <span style="color:var(--gold);font-size:.85rem">· gold side</span></span>
         <span class="dd">Five brothers, their wife Draupadi, and Krishna as their guide.</span></span>
         <span class="go">→</span></button>
       <button class="door red" data-door="kaurava"><span class="dot"></span>
-        <span><span class="dt">Kauravas</span>
+        <span><span class="dt">Kauravas <span style="color:var(--red);font-size:.85rem">· red side</span></span>
         <span class="dd">A hundred brothers who would not share the kingdom.</span></span>
         <span class="go">→</span></button>
       <button class="door ivory" data-door="elders"><span class="dot"></span>
@@ -525,6 +587,8 @@ document.querySelectorAll("[data-view-btn]").forEach(function(b){
   b.addEventListener("click",function(){setView(b.dataset.viewBtn,true);});});
 document.querySelectorAll("[data-door]").forEach(function(b){
   b.addEventListener("click",function(){setView(b.dataset.door,true);});});
+document.querySelectorAll("[data-root]").forEach(function(b){
+  b.addEventListener("click",function(){jumpTo(b.dataset.root);});});
 document.getElementById("aboutBtn").addEventListener("click",function(){
   document.getElementById("homePanel").hidden=true;
   document.getElementById("aboutPanel").hidden=false;});

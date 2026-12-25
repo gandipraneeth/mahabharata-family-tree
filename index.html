@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Mahabharata Family Tree</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#080705;--panel:#12100b;--panel2:#1a1710;--gold:#c9a24b;--gold2:#e8cf8f;
+  --ivory:#f0e6d2;--muted:#a99e86;--line:#3a3222;
+  --safe-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ivory);font-family:Jost,system-ui,sans-serif;overflow:hidden}
+button,input{font:inherit}button{min-height:2.6rem;cursor:pointer}
+header{position:fixed;inset:0 0 auto 0;z-index:30;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 12px;
+  background:linear-gradient(180deg,rgba(8,7,5,.97) 55%,rgba(8,7,5,0));pointer-events:none}
+header>*{pointer-events:auto}
+.head-in{max-width:880px;margin:0 auto;text-align:center}
+.eyebrow{letter-spacing:.34em;font-size:.62rem;color:var(--gold);text-transform:uppercase;margin:0 0 4px}
+h1{font-family:Marcellus,serif;font-weight:400;font-size:clamp(1.55rem,5.4vw,2.5rem);margin:0;line-height:1.08}
+h1 em{font-style:normal;color:var(--gold2)}
+.sub{margin:6px 0 12px;color:var(--muted);font-size:.92rem;font-weight:300}
+.search{position:relative;max-width:460px;margin:0 auto}
+.search input{width:100%;padding:.72rem 1rem .72rem 2.5rem;border-radius:999px;background:rgba(26,23,16,.94);
+  border:1px solid var(--line);color:var(--ivory);outline:none;font-size:1rem}
+.search input:focus{border-color:var(--gold)}
+.search input::placeholder{color:#7d7460}
+.search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);opacity:.65}
+.results{position:absolute;top:calc(100% + 6px);left:0;right:0;text-align:left;background:var(--panel2);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;display:none;
+  box-shadow:0 18px 40px rgba(0,0,0,.6);max-height:46dvh;overflow-y:auto}
+.results.open{display:block}
+.results button{display:flex;width:100%;gap:.6rem;align-items:baseline;background:none;border:0;color:var(--ivory);padding:.65rem .95rem;text-align:left}
+.results button:hover,.results button:focus{background:#241f14}
+.results small{color:var(--muted)}
+.views{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.views button{border:1px solid var(--line);background:rgba(18,16,11,.92);color:var(--ivory);
+  padding:.5rem 1.15rem;border-radius:999px;font-size:.95rem;transition:border-color .25s,color .25s,background .25s}
+.views button:hover{border-color:var(--gold)}
+.views button.active{background:var(--gold);border-color:var(--gold);color:#171204;font-weight:600}
+#stage{position:fixed;inset:0;touch-action:none;cursor:grab;overflow:hidden;
+  background:radial-gradient(1100px 620px at 50% -8%,rgba(201,162,75,.13),transparent 62%),
+  radial-gradient(700px 500px at 88% 108%,rgba(94,143,196,.06),transparent 60%),var(--bg)}
+#stage.dragging{cursor:grabbing}
+#world{position:absolute;left:0;top:0;width:2600px;height:1500px;transform-origin:0 0;will-change:transform}
+#edges{position:absolute;inset:0;overflow:visible}
+.node{position:absolute;width:160px;transform:translate(-50%,-50%);display:flex;align-items:center;gap:9px;
+  padding:8px 11px 8px 8px;background:linear-gradient(180deg,#1c1912,#131109);border:1px solid var(--line);
+  border-radius:14px;color:var(--ivory);text-align:left;transition:border-color .25s,box-shadow .25s,opacity .3s}
+.node:hover{border-color:var(--gold)}
+.node .ava{flex:0 0 36px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;
+  font-family:Marcellus,serif;font-size:1rem;color:#171204;background:var(--ivory)}
+.node .nm{font-family:Marcellus,serif;font-size:.98rem;line-height:1.12;display:block}
+.node .rl{font-size:.68rem;color:var(--muted);display:block;margin-top:2px;line-height:1.15}
+.node.pandava{border-color:rgba(201,162,75,.55)}
+.node.pandava .ava{background:linear-gradient(180deg,var(--gold2),var(--gold))}
+.node.kaurava{border-color:rgba(176,106,94,.5)}
+.node.kaurava .ava{background:linear-gradient(180deg,#c98a7c,#8f4f43);color:#fff3ec}
+.node.elder .ava{background:linear-gradient(180deg,#f6efdd,#cfc2a4)}
+.node.krishna{border-color:rgba(94,143,196,.65)}
+.node.krishna .ava{background:linear-gradient(180deg,#9dbfdd,#4d7cb3);color:#eef5ff}
+.node.selected{border-color:var(--gold2);box-shadow:0 0 0 2px rgba(232,207,143,.45),0 10px 30px rgba(0,0,0,.55)}
+.node.dim{opacity:.25}
+.branch-label{position:absolute;transform:translate(-50%,-50%);font-family:Marcellus,serif;letter-spacing:.3em;
+  font-size:.8rem;text-transform:uppercase;white-space:nowrap;pointer-events:none}
+.controls{position:fixed;right:14px;bottom:calc(var(--safe-bottom) + 64px);z-index:30;display:flex;flex-direction:column;gap:8px}
+.controls button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);
+  background:rgba(26,23,16,.94);color:var(--gold2);font-size:1.25rem;line-height:1}
+.controls button:hover{border-color:var(--gold)}
+.legend{position:fixed;left:14px;bottom:calc(var(--safe-bottom) + 14px);z-index:30;background:rgba(18,16,11,.92);
+  border:1px solid var(--line);border-radius:12px;padding:9px 13px;font-size:.74rem;color:var(--muted);display:grid;gap:5px}
+.legend span{display:flex;align-items:center;gap:8px}
+.legend i{display:inline-block;width:26px;border-top:2px solid var(--gold)}
+.legend i.dot{border-top-style:dotted}.legend i.dash{border-top-style:dashed}
+.credit{position:fixed;right:16px;bottom:calc(var(--safe-bottom) + 16px);z-index:30;font-size:.72rem;
+  letter-spacing:.14em;color:#7d7460;text-transform:uppercase}
+.hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--safe-bottom) + 16px);z-index:29;
+  color:var(--muted);font-size:.8rem;background:rgba(18,16,11,.85);border:1px solid var(--line);
+  padding:6px 14px;border-radius:999px;white-space:nowrap}
+@media(max-width:640px){.hint{display:none}.credit{display:none}
+  .controls{bottom:calc(var(--safe-bottom) + 12px);right:12px}
+  .controls button{width:40px;height:40px}
+  .legend{left:12px;bottom:calc(var(--safe-bottom) + 12px);display:flex;gap:10px;
+    font-size:.6rem;padding:7px 10px;max-width:calc(100vw - 76px);flex-wrap:wrap}
+  .legend i{width:14px}}
+#card{position:fixed;z-index:40;left:50%;bottom:calc(var(--safe-bottom) + 12px);width:min(520px,calc(100vw - 24px));
+  transform:translate(-50%,145%);background:linear-gradient(180deg,#1e1a11,#12100a);
+  border:1px solid rgba(201,162,75,.45);border-radius:20px;padding:20px 22px 18px;
+  box-shadow:0 24px 60px rgba(0,0,0,.7);max-height:62dvh;overflow-y:auto;display:none}
+#card.open{transform:translate(-50%,0);display:block;animation:cardIn .45s cubic-bezier(.22,1,.36,1)}
+@keyframes cardIn{from{transform:translate(-50%,60%);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+#card .close{position:absolute;top:10px;right:12px;width:38px;height:38px;border-radius:50%;
+  border:1px solid var(--line);background:none;color:var(--muted);font-size:1rem}
+#card .who{display:flex;gap:14px;align-items:center;padding-right:36px}
+#card .ava{flex:0 0 54px;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;
+  font-family:Marcellus,serif;font-size:1.5rem;color:#171204;background:linear-gradient(180deg,var(--gold2),var(--gold))}
+#card h2{font-family:Marcellus,serif;font-weight:400;margin:0;font-size:1.55rem;line-height:1.1}
+#card .role{color:var(--gold);font-size:.8rem;letter-spacing:.16em;text-transform:uppercase;margin-top:3px}
+#card .line{color:#ddd2ba;font-weight:300;line-height:1.55;margin:14px 0 4px;font-size:1rem}
+.rel{margin-top:12px}
+.rel h3{margin:0 0 7px;font-size:.7rem;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1px solid var(--line);background:#1a1710;color:var(--ivory);border-radius:999px;
+  padding:.38rem .85rem;font-size:.9rem;min-height:2.2rem}
+.chip:hover{border-color:var(--gold);color:var(--gold2)}
+.chip.plain{cursor:default;color:var(--muted)}
+@media(min-width:900px){
+  #card{left:auto;right:22px;bottom:auto;top:50%;transform:translate(135%,-50%);width:380px;max-height:82dvh}
+  #card.open{transform:translate(0,-50%);animation:cardInSide .45s cubic-bezier(.22,1,.36,1)}
+  @keyframes cardInSide{from{transform:translate(60%,-50%);opacity:0}to{transform:translate(0,-50%);opacity:1}}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="head-in">
+    <p class="eyebrow">One family · One great story</p>
+    <h1>Mahabharata <em>Family Tree</em></h1>
+    <p class="sub">Tap a name. See the family.</p>
+    <div class="search">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#c9a24b" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="search" type="search" placeholder="Search a name — try Karna" autocomplete="off" aria-label="Search a name">
+      <div class="results" id="results"></div>
+    </div>
+    <nav class="views" aria-label="Choose a side">
+      <button data-view="pandava">Pandavas</button>
+      <button data-view="kaurava">Kauravas</button>
+      <button data-view="full" class="active">Full Tree</button>
+    </nav>
+  </div>
+</header>
+<main id="stage" aria-label="Family tree. Drag to move, pinch or scroll to zoom.">
+  <div id="world">
+    <svg id="edges" width="2600" height="1500" viewBox="0 0 2600 1500" aria-hidden="true"></svg>
+  </div>
+</main>
+<div class="controls">
+  <button id="zin" aria-label="Zoom in">+</button>
+  <button id="zout" aria-label="Zoom out">−</button>
+  <button id="zreset" aria-label="Reset view" style="font-size:1rem">⌂</button>
+</div>
+<div class="legend" aria-label="Line meaning">
+  <span><i></i> Blood</span>
+  <span><i class="dot"></i> Marriage</span>
+  <span><i class="dash"></i> Blessed / adopted birth</span>
+</div>
+<p class="hint">Drag to move · Pinch to zoom · Tap a name</p>
+<p class="credit">By Praneeth Gandi</p>
+<section id="card" aria-live="polite" aria-label="Person details">
+  <button class="close" id="cardClose" aria-label="Close">✕</button>
+  <div class="who"><div class="ava" id="cAva">?</div>
+    <div><h2 id="cName"></h2><div class="role" id="cRole"></div></div>
+  </div>
+  <p class="line" id="cLine"></p>
+  <div id="cRels"></div>
+</section>
+<script>
+"use strict";
+/* [id,name,role,branch,x,y,one-line,father,mother,spouses,children]
+   "~Name" = shown as text only, not a node on this tree. */
+var P=[
+["ganga","Ganga","River goddess","elder",720,90,"The river goddess who married King Shantanu and gave him Bhishma.","~Brahma",null,["shantanu"],["bhishma"]],
+["shantanu","Shantanu","King of Hastinapura","elder",900,90,"King of Hastinapura. Father of Bhishma, Chitrangada and Vichitravirya.","~Pratipa","~Sunanda",["ganga","satyavati"],["bhishma","chitrangada","vichitravirya"]],
+["satyavati","Satyavati","Queen mother","elder",1080,90,"Fisher-girl who became queen. Mother of Vyasa, and of Shantanu's two younger sons.","~Dasharaja","~Adrika",["shantanu","parashara"],["vyasa","chitrangada","vichitravirya"]],
+["parashara","Parashara","Sage","elder",1260,90,"Great sage. With Satyavati, father of Vyasa.","~Shakti","~Adrishyanti",["satyavati"],["vyasa"]],
+["adhiratha","Adhiratha","Charioteer","other",180,270,"The kind charioteer who raised baby Karna as his own son.",null,null,["radha"],["karna"]],
+["radha","Radha","Karna's foster mother","other",360,270,"She found baby Karna by the river and raised him with all her heart.",null,null,["adhiratha"],["karna"]],
+["bhishma","Bhishma","The grandsire","elder",720,270,"Took a lifelong vow of celibacy so his father could marry Satyavati. The family's grandsire.","shantanu","ganga",[],[]],
+["chitrangada","Chitrangada","King, died young","elder",900,270,"Shantanu and Satyavati's elder son. Became king, died young in battle.","shantanu","satyavati",[],[]],
+["vichitravirya","Vichitravirya","King of Hastinapura","elder",1080,270,"Younger son of Shantanu and Satyavati. His wives' sons carried the Kuru line.","shantanu","satyavati",["ambika","ambalika","amba"],[]],
+["vyasa","Vyasa","Sage, author of the epic","elder",1260,270,"Son of Satyavati and Parashara. He composed the Mahabharata — and fathered Dhritarashtra, Pandu and Vidura.","parashara","satyavati",[],["dhritarashtra","pandu","vidura"]],
+["kripa","Kripa","Royal teacher","other",180,450,"Teacher of the Kuru princes. Brother of Kripi, Drona's wife.","~Sharadvan","~Janapadi",[],[]],
+["drona","Drona","Master of arms","other",360,450,"Guru who taught both Pandavas and Kauravas the art of war.","~Bharadwaja",null,["kripi"],["ashvatthama"]],
+["kripi","Kripi","Drona's wife","other",540,450,"Sister of Kripa, wife of Drona, mother of Ashvatthama.","~Sharadvan","~Janapadi",["drona"],["ashvatthama"]],
+["amba","Amba · Shikhandi","Princess of Kashi","other",720,450,"Taken by Bhishma for Vichitravirya, then rejected by all. Reborn as Shikhandi, she became the cause of Bhishma's fall.","~Kashiraja",null,["vichitravirya"],[]],
+["ambika","Ambika","Princess of Kashi","elder",900,450,"Wife of Vichitravirya. By Vyasa, mother of Dhritarashtra.","~Kashiraja",null,["vichitravirya"],["dhritarashtra"]],
+["ambalika","Ambalika","Princess of Kashi","elder",1080,450,"Wife of Vichitravirya. By Vyasa, mother of Pandu.","~Kashiraja",null,["vichitravirya"],["pandu"]],
+["parishrami","Parishrami","The maid","elder",1260,450,"Ambika's maid, sent to Vyasa in her place. Mother of wise Vidura.",null,null,[],["vidura"]],
+["surya","Surya","Sun god","other",1440,450,"The sun god. By Kunti's boon, father of Karna.",null,null,[],["karna"]],
+["vasudeva","Vasudeva","Krishna's father","krishna",1980,450,"Father of Krishna, Balarama and Subhadra. Brother of Kunti — so Krishna is the Pandavas' cousin.","~Shurasena","~Marisha",["devaki","rohini"],["krishna","balarama","subhadra"]],
+["rohini","Rohini","Balarama's mother","krishna",2160,450,"Wife of Vasudeva. Mother of Balarama and Subhadra.",null,null,["vasudeva"],["balarama","subhadra"]],
+["devaki","Devaki","Krishna's mother","krishna",2340,450,"Wife of Vasudeva, mother of Krishna. Sister of the tyrant Kamsa.","~Devaka",null,["vasudeva"],["krishna"]],
+["ekalavya","Ekalavya","The self-taught archer","other",180,630,"Refused by Drona, he taught himself before Drona's statue — then gave his thumb as guru-dakshina.","~Hiranyadhanus",null,[],[]],
+["ashvatthama","Ashvatthama","Drona's son","other",450,630,"Son of Drona and Kripi, born with a gem on his forehead.","drona","kripi",[],[]],
+["shakuni","Shakuni","Prince of Gandhara","kaurava",630,630,"Gandhari's brother. His dice game changed the family's fate forever.","~Subala",null,[],[]],
+["gandhari","Gandhari","Queen of Hastinapura","kaurava",810,630,"Blindfolded herself for life to share her husband's darkness. Mother of the hundred Kauravas.","~Subala",null,["dhritarashtra"],["duryodhana","dushasana","vikarna","dushala","kaurava-brothers"]],
+["dhritarashtra","Dhritarashtra","The blind king","elder",990,630,"Born blind, so the throne passed to Pandu — then back to him. Father of the Kauravas.","vyasa","ambika",["gandhari"],["duryodhana","dushasana","vikarna","dushala","kaurava-brothers"]],
+["pandu","Pandu","King of Hastinapura","elder",1170,630,"Cursed to die if he embraced a wife, he asked Kunti to call the gods. Father of the five Pandavas.","vyasa","ambalika",["kunti","madri"],["yudhishthira","bhima","arjuna","nakula","sahadeva"]],
+["kunti","Kunti","Mother of the Pandavas","pandava",1350,630,"Called the gods by a boon and became mother of Yudhishthira, Bhima and Arjuna. Before marriage she bore Karna — her lifelong secret.","~Shurasena","~Marisha",["pandu"],["karna","yudhishthira","bhima","arjuna"]],
+["madri","Madri","Pandu's second wife","pandava",1530,630,"Princess of Madra. By Kunti's boon, mother of the twins Nakula and Sahadeva.","~Madra king",null,["pandu"],["nakula","sahadeva"]],
+["vidura","Vidura","The wise minister","elder",1710,630,"Half-brother of Dhritarashtra and Pandu. The wisest, fairest voice in the court.","vyasa","parishrami",["~Sulabha"],[]],
+["drupada","Drupada","King of Panchala","other",1890,630,"Father of Draupadi, born from his sacrificial fire. Old friend, then rival, of Drona.","~Prishata",null,[],["draupadi"]],
+["balarama","Balarama","Krishna's elder brother","krishna",2160,630,"Krishna's elder brother, master of the plough and mace. Teacher of both Bhima and Duryodhana.","vasudeva","rohini",["~Revati"],[]],
+["krishna","Krishna","Guide of the Pandavas","krishna",2340,630,"Cousin of the Pandavas, charioteer of Arjuna, voice of the Gita on the battlefield.","vasudeva","devaki",["~Rukmini","~Satyabhama"],["~Pradyumna"]],
+["karna","Karna","The generous warrior","kaurava",180,810,"Born to Kunti and Surya, raised by Adhiratha and Radha. Duryodhana's dearest friend — and the Pandavas' elder brother.","adhiratha","radha",["~Vrushali"],["~Vrishasena"]],
+["kaurava-brothers","The other brothers","Of the hundred Kauravas","kaurava",380,810,"The rest of Dhritarashtra and Gandhari's hundred sons, born from a divided blessing.","dhritarashtra","gandhari",[],[]],
+["duryodhana","Duryodhana","Eldest Kaurava","kaurava",580,810,"Eldest of the hundred Kauravas. His refusal to share the kingdom led to the great war.","dhritarashtra","gandhari",["~Bhanumati"],["~Lakshmana"]],
+["dushasana","Dushasana","Second Kaurava","kaurava",760,810,"Duryodhana's younger brother, who dragged Draupadi into the court.","dhritarashtra","gandhari",[],[]],
+["vikarna","Vikarna","The fair Kaurava","kaurava",940,810,"The one Kaurava who spoke up for Draupadi in the dice hall.","dhritarashtra","gandhari",[],[]],
+["dushala","Dushala","Sister of the Kauravas","kaurava",1120,810,"Only sister of the hundred Kauravas. Married Jayadratha, king of Sindhu.","dhritarashtra","gandhari",["jayadratha"],["~Suratha"]],
+["yudhishthira","Yudhishthira","Eldest Pandava","pandava",1300,810,"Son of Kunti and Dharma, god of righteousness. Known for never lying.","pandu","kunti",["draupadi","~Devika"],["~Yaundheya"]],
+["bhima","Bhima","Second Pandava","pandava",1480,810,"Son of Kunti and Vayu, god of wind. The strongest of the five, with a giant's appetite and heart.","pandu","kunti",["draupadi","hidimbi","~Valandhara"],["ghatotkacha","~Sutasoma"]],
+["arjuna","Arjuna","Third Pandava","pandava",1660,810,"Son of Kunti and Indra, king of gods. The great archer who heard the Gita from Krishna.","pandu","kunti",["draupadi","subhadra","~Ulupi","~Chitrangada"],["abhimanyu","~Babruvahana"]],
+["nakula","Nakula","Fourth Pandava","pandava",1840,810,"Twin son of Madri and the Ashvins. The most handsome of the brothers, master of horses.","pandu","madri",["draupadi","~Karenumati"],["~Shatanika"]],
+["sahadeva","Sahadeva","Youngest Pandava","pandava",2020,810,"Twin son of Madri and the Ashvins. Quiet, wise, and knew the future.","pandu","madri",["draupadi","~Vijaya"],["~Shrutasena"]],
+["jayadratha","Jayadratha","King of Sindhu","kaurava",1120,990,"Husband of Dushala. He held back four Pandavas on the day Abhimanyu fell.","~Vriddhakshatra",null,["dushala"],["~Suratha"]],
+["hidimbi","Hidimbi","Rakshasa princess","pandava",1400,990,"Wife of Bhima, mother of Ghatotkacha. She waited for him in the forest for years.",null,null,["bhima"],["ghatotkacha"]],
+["draupadi","Draupadi","Queen of the Pandavas","pandava",1660,990,"Born from Drupada's sacrificial fire. Wife of all five Pandavas, mother of the Upapandavas.","drupada",null,["yudhishthira","bhima","arjuna","nakula","sahadeva"],["upapandavas"]],
+["subhadra","Subhadra","Krishna's sister","pandava",1920,990,"Sister of Krishna and Balarama. Wife of Arjuna, mother of Abhimanyu.","vasudeva","rohini",["arjuna"],["abhimanyu"]],
+["ghatotkacha","Ghatotkacha","Bhima's son","pandava",1400,1170,"Son of Bhima and Hidimbi. His sacrifice in the war saved Arjuna's life.","bhima","hidimbi",["~Ahilawati"],["~Barbarika"]],
+["upapandavas","Upapandavas","Draupadi's five sons","pandava",1660,1170,"Draupadi's five sons, one by each Pandava: Prativindhya, Sutasoma, Shrutakarma, Shatanika and Shrutasena.",null,"draupadi",[],[]],
+["abhimanyu","Abhimanyu","Arjuna's son","pandava",1920,1170,"Son of Arjuna and Subhadra. At sixteen he broke into the Chakravyuha alone and fell a hero.","arjuna","subhadra",["uttara"],["parikshit"]],
+["uttara","Uttara","Princess of Virata","pandava",2100,1170,"Princess of Virata, wife of Abhimanyu, mother of Parikshit.","~Virata","~Sudeshna",["abhimanyu"],["parikshit"]],
+["parikshit","Parikshit","The next king","pandava",2010,1350,"Son of Abhimanyu and Uttara, saved in the womb by Krishna. He carried the Kuru line forward.","abhimanyu","uttara",["~Madravati"],["~Janamejaya"]]
+];
+/* dashed = blessed / adopted / guru bond, drawn instead of / beside blood */
+var DASHED={"pandu>yudhishthira":1,"pandu>bhima":1,"pandu>arjuna":1,"pandu>nakula":1,"pandu>sahadeva":1,
+"adhiratha>karna":1,"radha>karna":1};
+var EXTRA=[["kunti","karna","dash"],["surya","karna","dash"],["drona","ekalavya","dash"]];
+var LABELS=[["Krishna's family",2250,360,"#9dbfdd"],["The teachers",270,360,"#a99e86"]];
+var byId={},i,p;
+for(i=0;i<P.length;i++){p=P[i];byId[p[0]]={id:p[0],name:p[1],role:p[2],branch:p[3],x:p[4],y:p[5],
+  line:p[6],father:p[7],mother:p[8],spouses:p[9],children:p[10]};}
+var world=document.getElementById("world"),svg=document.getElementById("edges"),stage=document.getElementById("stage");
+var NS="http://www.w3.org/2000/svg";
+function edge(a,b,type){
+  var A=byId[a],B=byId[b];if(!A||!B)return;
+  var path=document.createElementNS(NS,"path"),d;
+  if(type==="dot"){var mx=(A.x+B.x)/2,my=(A.y+B.y)/2+16;
+    d="M"+A.x+" "+A.y+" Q"+mx+" "+my+" "+B.x+" "+B.y;}
+  else{var dy=Math.max(40,Math.abs(B.y-A.y)/2);
+    d="M"+A.x+" "+(A.y+26)+" C"+A.x+" "+(A.y+26+dy)+","+B.x+" "+(B.y-26-dy)+","+B.x+" "+(B.y-26);}
+  path.setAttribute("d",d);path.setAttribute("fill","none");
+  path.setAttribute("stroke",type==="dot"?"#8a7a52":type==="dash"?"#c9a24b":"#5c5138");
+  path.setAttribute("stroke-width",type==="solid"?"1.6":"1.3");
+  if(type==="dot")path.setAttribute("stroke-dasharray","1 6");
+  if(type==="dash")path.setAttribute("stroke-dasharray","7 6");
+  path.setAttribute("stroke-linecap","round");
+  path.dataset.a=a;path.dataset.b=b;svg.appendChild(path);
+}
+var seen={};
+for(var id in byId){var n=byId[id];
+  [n.father,n.mother].forEach(function(par){
+    if(par&&par.charAt(0)!=="~")edge(par,id,DASHED[par+">"+id]?"dash":"solid");});
+  n.spouses.forEach(function(s){if(s.charAt(0)==="~")return;
+    var k=[id,s].sort().join("|");if(!seen[k]){seen[k]=1;edge(id,s,"dot");}});
+}
+EXTRA.forEach(function(e){edge(e[0],e[1],e[2]);});
+LABELS.forEach(function(L){var el=document.createElement("div");el.className="branch-label";
+  el.textContent=L[0];el.style.left=L[1]+"px";el.style.top=L[2]+"px";el.style.color=L[3];world.appendChild(el);});
+var nodeEls={};
+for(var id2 in byId){(function(n){
+  var b=document.createElement("button");b.className="node "+n.branch;b.dataset.id=n.id;
+  b.style.left=n.x+"px";b.style.top=n.y+"px";b.setAttribute("aria-label",n.name+", "+n.role);
+  b.innerHTML='<span class="ava"></span><span><span class="nm"></span><span class="rl"></span></span>';
+  b.querySelector(".ava").textContent=n.name.charAt(0);
+  b.querySelector(".nm").textContent=n.name;
+  b.querySelector(".rl").textContent=n.role;
+  world.appendChild(b);nodeEls[n.id]=b;
+})(byId[id2]);}
+
+/* ---------- pan / pinch / zoom ---------- */
+var scale=1,tx=0,ty=0,anim=null;
+function apply(){world.style.transform="translate("+tx+"px,"+ty+"px) scale("+scale+")";}
+function headerH(){return document.querySelector("header").offsetHeight;}
+function fit(x0,y0,x1,y1,animate,minScale){
+  var W=innerWidth,H=innerHeight,top=Math.min(headerH(),H*0.42);
+  var s=Math.min(W/(x1-x0),Math.max(120,H-top-30)/(y1-y0));
+  s=Math.max(minScale||0.12,Math.min(s,1.15));
+  var ntx=(W-(x1-x0)*s)/2-x0*s, nty=top+((H-top)-(y1-y0)*s)/2-y0*s;
+  if(!animate||matchMedia("(prefers-reduced-motion: reduce)").matches){
+    scale=s;tx=ntx;ty=nty;apply();return;}
+  var s0=scale,x_0=tx,y_0=ty,t0=performance.now();
+  cancelAnimationFrame(anim);
+  (function step(t){var k=Math.min(1,(t-t0)/650);k=1-Math.pow(1-k,3);
+    scale=s0+(s-s0)*k;tx=x_0+(ntx-x_0)*k;ty=y_0+(nty-y_0)*k;apply();
+    if(k<1)anim=requestAnimationFrame(step);})(t0);
+}
+var VIEWS={full:[40,10,2520,1440],pandava:[980,520,2240,1440],kaurava:[40,500,1300,1080]};
+var curView="full";
+function setView(v,animate){curView=v;
+  document.querySelectorAll(".views button").forEach(function(b){
+    b.classList.toggle("active",b.dataset.view===v);});
+  var r=VIEWS[v],minS=0;
+  if(innerWidth<640&&v==="pandava"){r=[1020,500,2140,1120];minS=0.68;}
+  if(innerWidth<640&&v==="kaurava"){r=[60,500,1240,1060];minS=0.68;}
+  fit(r[0],r[1],r[2],r[3],animate,minS);}
+document.querySelectorAll(".views button").forEach(function(b){
+  b.addEventListener("click",function(){setView(b.dataset.view,true);});});
+function zoomAt(cx,cy,f){var ns=Math.max(0.1,Math.min(2.2,scale*f));f=ns/scale;
+  tx=cx-(cx-tx)*f;ty=cy-(cy-ty)*f;scale=ns;apply();}
+document.getElementById("zin").onclick=function(){zoomAt(innerWidth/2,innerHeight/2,1.3);};
+document.getElementById("zout").onclick=function(){zoomAt(innerWidth/2,innerHeight/2,1/1.3);};
+document.getElementById("zreset").onclick=function(){setView(curView,true);};
+stage.addEventListener("wheel",function(e){e.preventDefault();
+  zoomAt(e.clientX,e.clientY,e.deltaY<0?1.12:1/1.12);},{passive:false});
+var pointers={},moved=0,lastPinch=0,downAt=0;
+stage.addEventListener("pointerdown",function(e){
+  pointers[e.pointerId]={x:e.clientX,y:e.clientY};moved=0;downAt=Date.now();
+  stage.setPointerCapture(e.pointerId);stage.classList.add("dragging");cancelAnimationFrame(anim);});
+stage.addEventListener("pointermove",function(e){
+  var prev=pointers[e.pointerId];if(!prev)return;
+  var ids=Object.keys(pointers);
+  if(ids.length===2){
+    pointers[e.pointerId]={x:e.clientX,y:e.clientY};
+    var a=pointers[ids[0]],b=pointers[ids[1]];
+    var d=Math.hypot(a.x-b.x,a.y-b.y);
+    if(lastPinch)zoomAt((a.x+b.x)/2,(a.y+b.y)/2,d/lastPinch);
+    lastPinch=d;moved+=10;return;}
+  var dx=e.clientX-prev.x,dy=e.clientY-prev.y;
+  pointers[e.pointerId]={x:e.clientX,y:e.clientY};
+  tx+=dx;ty+=dy;moved+=Math.abs(dx)+Math.abs(dy);apply();});
+function endPointer(e){delete pointers[e.pointerId];
+  if(Object.keys(pointers).length<2)lastPinch=0;
+  if(!Object.keys(pointers).length)stage.classList.remove("dragging");}
+stage.addEventListener("pointerup",endPointer);
+stage.addEventListener("pointercancel",endPointer);
+
+/* ---------- person card ---------- */
+var card=document.getElementById("card"),selected=null;
+function relGroup(title,items){
+  items=items.filter(Boolean);if(!items.length)return "";
+  var chips=items.map(function(it){
+    if(it.charAt(0)==="~")return '<span class="chip plain">'+it.slice(1)+"</span>";
+    return '<button class="chip" data-jump="'+it+'">'+byId[it].name+"</button>";}).join("");
+  return '<div class="rel"><h3>'+title+'</h3><div class="chips">'+chips+"</div></div>";
+}
+function related(id){var n=byId[id],set={};set[id]=1;
+  [n.father,n.mother].concat(n.spouses,n.children).forEach(function(r){
+    if(r&&r.charAt(0)!=="~")set[r]=1;});
+  EXTRA.forEach(function(e){if(e[0]===id)set[e[1]]=1;if(e[1]===id)set[e[0]]=1;});
+  return set;}
+function select(id,center){
+  selected=id;var n=byId[id],rel=related(id);
+  for(var k in nodeEls){nodeEls[k].classList.toggle("selected",k===id);
+    nodeEls[k].classList.toggle("dim",!rel[k]);}
+  svg.querySelectorAll("path").forEach(function(pth){
+    var on=pth.dataset.a===id||pth.dataset.b===id;
+    pth.setAttribute("stroke",on?"#e8cf8f":pth.getAttribute("stroke-dasharray")==="1 6"?"#8a7a52":
+      pth.getAttribute("stroke-dasharray")==="7 6"?"#c9a24b":"#5c5138");
+    pth.setAttribute("stroke-width",on?"2.4":"1.5");
+    pth.setAttribute("opacity",on?"1":"0.55");});
+  document.getElementById("cAva").textContent=n.name.charAt(0);
+  document.getElementById("cName").textContent=n.name;
+  document.getElementById("cRole").textContent=n.role;
+  document.getElementById("cLine").textContent=n.line;
+  document.getElementById("cRels").innerHTML=
+    relGroup("Father",[n.father])+relGroup("Mother",[n.mother])+
+    relGroup(n.spouses.length>1?"Wives / husbands":"Wife / husband",n.spouses)+
+    relGroup("Children",n.children);
+  card.classList.add("open");
+  if(center){var s=Math.max(scale,innerWidth<640?0.72:0.85);
+    var top=headerH(),availH=innerHeight-top-(innerWidth<900?Math.min(470,innerHeight*0.58):40);
+    var ntx=innerWidth/2-n.x*s-(innerWidth>=900?150:0),nty=top+availH/2-n.y*s;
+    var s0=scale,x0=tx,y0=ty,t0=performance.now();cancelAnimationFrame(anim);
+    (function step(t){var k=Math.min(1,(t-t0)/600);k=1-Math.pow(1-k,3);
+      scale=s0+(s-s0)*k;tx=x0+(ntx-x0)*k;ty=y0+(nty-y0)*k;apply();
+      if(k<1)anim=requestAnimationFrame(step);})(t0);}
+}
+function clearSelect(){selected=null;card.classList.remove("open");
+  for(var k in nodeEls)nodeEls[k].classList.remove("selected","dim");
+  svg.querySelectorAll("path").forEach(function(pth){pth.setAttribute("opacity","1");
+    pth.setAttribute("stroke-width","1.5");});}
+document.getElementById("cardClose").onclick=clearSelect;
+document.getElementById("cRels").addEventListener("click",function(e){
+  var b=e.target.closest("[data-jump]");if(b)select(b.dataset.jump,true);});
+world.addEventListener("click",function(e){
+  var b=e.target.closest(".node");if(!b)return;
+  if(moved>8&&Date.now()-downAt<400)return;
+  select(b.dataset.id,false);});
+stage.addEventListener("click",function(e){
+  if(e.target===stage&&moved<=8)clearSelect();});
+addEventListener("keydown",function(e){if(e.key==="Escape"){clearSelect();
+  document.getElementById("results").classList.remove("open");}});
+
+/* ---------- search ---------- */
+var input=document.getElementById("search"),results=document.getElementById("results");
+input.addEventListener("input",function(){
+  var q=input.value.trim().toLowerCase();
+  if(!q){results.classList.remove("open");results.innerHTML="";return;}
+  var hits=P.filter(function(r){return r[1].toLowerCase().indexOf(q)>-1||
+    r[2].toLowerCase().indexOf(q)>-1;}).slice(0,8);
+  results.innerHTML=hits.length?hits.map(function(r){
+    return '<button data-jump="'+r[0]+'"><span>'+r[1]+"</span><small>"+r[2]+"</small></button>";
+  }).join(""):'<button disabled><span>No one by that name here</span></button>';
+  results.classList.add("open");});
+results.addEventListener("click",function(e){
+  var b=e.target.closest("[data-jump]");if(!b)return;
+  results.classList.remove("open");input.value="";input.blur();
+  select(b.dataset.jump,true);});
+document.addEventListener("click",function(e){
+  if(!e.target.closest(".search"))results.classList.remove("open");});
+
+setView(innerWidth<640?"pandava":"full",false);
+var rsz;addEventListener("resize",function(){clearTimeout(rsz);
+  rsz=setTimeout(function(){if(!selected)setView(curView,false);},180);});
+</script>
+</body>
+</html>

@@ -51,7 +51,7 @@ body[data-view="home"] .views{display:none}
   background:radial-gradient(1100px 620px at 50% -8%,rgba(201,162,75,.13),transparent 62%),
   radial-gradient(700px 500px at 88% 108%,rgba(94,143,196,.06),transparent 60%),var(--bg)}
 #stage.dragging{cursor:grabbing}
-#world{position:absolute;left:0;top:0;width:3200px;height:1700px;transform-origin:0 0;will-change:transform}
+#world{position:absolute;left:0;top:0;width:5100px;height:1900px;transform-origin:0 0;will-change:transform}
 #edges{position:absolute;inset:0;overflow:visible}
 .node{position:absolute;width:160px;transform:translate(-50%,-50%);display:flex;align-items:center;gap:9px;
   padding:8px 11px 8px 8px;background:linear-gradient(180deg,#1c1912,#131109);border:1px solid var(--line);
@@ -192,7 +192,7 @@ body[data-view="home"] .controls,body[data-view="connected"] .controls{display:n
 </header>
 <main id="stage" aria-label="Family tree. Drag to move, pinch or scroll to zoom.">
   <div id="world">
-    <svg id="edges" width="3200" height="1700" viewBox="0 0 3200 1700" aria-hidden="true"></svg>
+    <svg id="edges" width="5100" height="1900" viewBox="0 0 5100 1900" aria-hidden="true"></svg>
   </div>
 </main>
 
@@ -217,8 +217,9 @@ body[data-view="home"] .controls,body[data-view="connected"] .controls{display:n
     <div class="door-small">
       <button data-door="connected">Connected people</button>
       <button data-door="full">Full Tree — everyone</button>
+      <button id="aboutBtn">About &amp; sources</button>
     </div>
-    <p class="note">Tap any name. Close family stays bright, everyone else fades.</p>
+    <p class="note" id="countNote">Tap any name. Close family stays bright, everyone else fades.</p>
   </section>
 </div>
 
@@ -231,6 +232,15 @@ body[data-view="home"] .controls,body[data-view="connected"] .controls{display:n
   </section>
 </div>
 
+<div class="panel-wrap" id="aboutPanel" hidden>
+  <section class="panel" aria-label="About and sources">
+    <button class="back" id="aboutBack">← Back</button>
+    <h2>About &amp; <em>sources</em></h2>
+    <p class="lead">Names and relations follow the Mahabharata Critical Edition (Bhandarkar Oriental Research Institute, Pune), mainly the genealogy of the Adi Parva. Where later tradition or folk tales differ, the card says so — for example Bhanumati, Vrushali, Supriya and Barbarika.</p>
+    <p class="lead">Dashed lines show a special bond: a divine father (Dharma, Vayu, Indra, the Ashvins, Surya), foster parents (Adhiratha and Radha for Karna; Nanda and Yashoda for Krishna), or adoption (Kuntibhoja for Kunti). Pandu is the Pandavas' legal father; the gods are their divine fathers. Dhritarashtra and Pandu were fathered by Vyasa by the custom of niyoga, at Satyavati's request, for Vichitravirya's widows.</p>
+    <p class="lead">Spellings follow common English usage. If you find an error, please tell us — this story is sacred to many, and accuracy matters.</p>
+  </section>
+</div>
 <div class="controls">
   <button id="zin" aria-label="Zoom in">+</button>
   <button id="zout" aria-label="Zoom out">−</button>
@@ -258,85 +268,141 @@ body[data-view="home"] .controls,body[data-view="connected"] .controls{display:n
 /* [id,name,role,branch,x,y,one-line,father,mother,spouses,children]
    "~Name" = shown as text only, not a node on this tree. */
 var P=[
-["yayati","Yayati","Ancient ancestor king","elder",720,-90,"An ancient king of this family line. In old age he borrowed his son Puru's youth.","~Nahusha",null,["~Devayani","~Sharmishta"],["bharata"]],
-["bharata","Bharata","Ancestor king","elder",900,-90,"Great king of the line. Tradition says the land's name, Bharat, comes from him. Many kings came after him.","yayati",null,[],["kuru"]],
-["kuru","Kuru","King the family is named for","elder",1080,-90,"The family is called Kuru after him. Both the Pandavas and Kauravas are his descendants.","bharata",null,[],["shantanu"]],
+["yayati","Yayati","Ancient ancestor king","elder",720,-90,"An ancient king of this family line. In old age he borrowed his son Puru's youth. Puru's line leads, many generations later, to Bharata and the Kurus.","~Nahusha",null,["~Devayani","~Sharmishtha"],["~Yadu","~Turvasu","~Druhyu","~Anu","~Puru"]],
+["bharata","Bharata","Ancestor king","elder",900,-90,"Son of Dushyanta and Shakuntala, descendant of Yayati through Puru. Tradition links the land's name, Bharat, to him.","~Dushyanta","~Shakuntala",[],["~Bhumanyu"]],
+["kuru","Kuru","King the family is named for","elder",1080,-90,"Son of Samvarana and Tapati, descendant of Bharata. The family is called Kuru after him; many generations later came Pratipa and Shantanu.","~Samvarana","~Tapati",[],["~Parikshit (ancestor)","~Sudhanu","~Jahnu","~Nishadha"]],
 ["ganga","Ganga","River goddess","elder",720,90,"The river goddess who married King Shantanu and gave him Bhishma.","~Brahma",null,["shantanu"],["bhishma"]],
-["shantanu","Shantanu","King of Hastinapura","elder",900,90,"King of Hastinapura, descendant of Kuru. Father of Bhishma, Chitrangada and Vichitravirya.","kuru","~Sunanda",["ganga","satyavati"],["bhishma","chitrangada","vichitravirya"]],
-["satyavati","Satyavati","Queen mother","elder",1080,90,"Fisher-girl who became queen. Mother of Vyasa, and of Shantanu's two younger sons.","~Dasharaja","~Adrika",["shantanu","parashara"],["vyasa","chitrangada","vichitravirya"]],
+["shantanu","Shantanu","King of Hastinapura","elder",900,90,"King of Hastinapura, son of Pratipa and Sunanda, descendant of Kuru. Father of Bhishma, Chitrangada and Vichitravirya.","pratipa","~Sunanda",["ganga","satyavati"],["bhishma","chitrangada","vichitravirya"]],
+["satyavati","Satyavati","Queen mother","elder",1080,90,"Daughter of King Uparichara Vasu, raised by the fisher chief Dasharaja. Mother of Vyasa, and of Shantanu's two younger sons.","~Uparichara Vasu",null,["shantanu","parashara"],["vyasa","chitrangada","vichitravirya"]],
 ["parashara","Parashara","Sage","elder",1260,90,"Great sage. With Satyavati, father of Vyasa.","~Shakti","~Adrishyanti",["satyavati"],["vyasa"]],
 ["adhiratha","Adhiratha","Charioteer","other",180,270,"The kind charioteer who raised baby Karna as his own son.",null,null,["radha"],["karna"]],
 ["radha","Radha","Karna's foster mother","other",360,270,"She found baby Karna by the river and raised him with all her heart.",null,null,["adhiratha"],["karna"]],
 ["bhishma","Bhishma","Born Devavrata · the grandsire","elder",720,270,"Born Devavrata. He took a lifelong vow of celibacy so his father could marry Satyavati. The family's grandsire.","shantanu","ganga",[],[]],
 ["chitrangada","Chitrangada","King, died young","elder",900,270,"Shantanu and Satyavati's elder son. Became king of Hastinapura, died young in battle.","shantanu","satyavati",[],[]],
-["vichitravirya","Vichitravirya","King of Hastinapura","elder",1080,270,"Younger son of Shantanu and Satyavati. His wives' sons carried the Kuru line.","shantanu","satyavati",["ambika","ambalika","amba"],[]],
+["vichitravirya","Vichitravirya","King of Hastinapura","elder",1080,270,"Younger son of Shantanu and Satyavati. He died without children; by the custom of niyoga, Vyasa fathered sons for his widows, who were in law Vichitravirya's sons.","shantanu","satyavati",["ambika","ambalika"],[]],
 ["vyasa","Vyasa","Sage, author of the epic","elder",1260,270,"Son of Satyavati and Parashara. He composed the Mahabharata — and fathered Dhritarashtra, Pandu and Vidura.","parashara","satyavati",[],["dhritarashtra","pandu","vidura"]],
 ["kripa","Kripa","Royal teacher","other",180,450,"Teacher of the Kuru princes. Brother of Kripi, Drona's wife.","~Sharadvan","~Janapadi",[],[]],
-["drona","Drona","Master of arms","other",360,450,"Guru who taught both Pandavas and Kauravas the art of war.","~Bharadwaja",null,["kripi"],["ashvatthama"]],
+["drona","Drona","Master of arms","other",360,450,"Son of sage Bharadvaja. Guru who taught both Pandavas and Kauravas the art of war.","bharadvaja",null,["kripi"],["ashvatthama"]],
 ["kripi","Kripi","Drona's wife","other",540,450,"Sister of Kripa, wife of Drona, mother of Ashvatthama.","~Sharadvan","~Janapadi",["drona"],["ashvatthama"]],
-["amba","Amba","Princess of Kashi","other",720,450,"Taken by Bhishma for Vichitravirya, then rejected by all. Reborn as Shikhandi, she became the cause of Bhishma's fall.","~Kashiraja",null,["vichitravirya"],[]],
-["ambika","Ambika","Princess of Kashi","elder",900,450,"Wife of Vichitravirya. By Vyasa, mother of Dhritarashtra.","~Kashiraja",null,["vichitravirya"],["dhritarashtra"]],
-["ambalika","Ambalika","Princess of Kashi","elder",1080,450,"Wife of Vichitravirya. By Vyasa, mother of Pandu.","~Kashiraja",null,["vichitravirya"],["pandu"]],
-["parishrami","Parishrami","The maid","elder",1260,450,"Ambika's maid, sent to Vyasa in her place. Mother of wise Vidura.",null,null,[],["vidura"]],
+["amba","Amba","Princess of Kashi","other",720,450,"Brought by Bhishma to marry Vichitravirya, she was released when she told of her love for King Shalva — she never married Vichitravirya. Reborn as Shikhandi, she became the cause of Bhishma's fall.","kashiraja",null,[],[]],
+["ambika","Ambika","Princess of Kashi","elder",900,450,"Wife of Vichitravirya. After his death, at Satyavati's request and by the custom of niyoga, Vyasa fathered Dhritarashtra for her.","kashiraja",null,["vichitravirya"],["dhritarashtra"]],
+["ambalika","Ambalika","Princess of Kashi","elder",1080,450,"Wife of Vichitravirya. After his death, at Satyavati's request and by the custom of niyoga, Vyasa fathered Pandu for her.","kashiraja",null,["vichitravirya"],["pandu"]],
+["parishrami","Vidura's mother","Maidservant · unnamed in the Critical Edition","elder",1260,450,"A maidservant sent to Vyasa in Ambika's place. Mother of wise Vidura. The Critical Edition does not name her.",null,null,[],["vidura"]],
 ["surya","Surya","Sun god","other",1440,450,"The sun god. By Kunti's boon, father of Karna.",null,null,[],["karna"]],
-["vasudeva","Vasudeva","Krishna's father","krishna",1980,450,"Father of Krishna, Balarama and Subhadra. Brother of Kunti — so Krishna is the Pandavas' cousin.","~Shurasena","~Marisha",["devaki","rohini"],["krishna","balarama","subhadra"]],
+["vasudeva","Vasudeva","Krishna's father","krishna",1980,450,"Father of Krishna, Balarama and Subhadra. Brother of Kunti — so Krishna is the Pandavas' cousin.","shura",null,["devaki","rohini"],["krishna","balarama","subhadra"]],
 ["rohini","Rohini","Balarama's mother","krishna",2160,450,"Wife of Vasudeva. Mother of Balarama and Subhadra.",null,null,["vasudeva"],["balarama","subhadra"]],
 ["devaki","Devaki","Krishna's mother","krishna",2340,450,"Wife of Vasudeva, mother of Krishna. Sister of the tyrant Kamsa.","~Devaka",null,["vasudeva"],["krishna"]],
 ["shalya","Shalya","King of Madra","other",2700,450,"Madri's brother, uncle of Nakula and Sahadeva. Tricked into fighting for the Kauravas, he became Karna's charioteer.","~Madra king",null,[],[]],
 ["sanjaya","Sanjaya","The narrator","other",2880,450,"Dhritarashtra's charioteer and friend. With divine sight, he told the blind king the whole war, moment by moment.",null,null,[],[]],
-["virata","Virata","King who sheltered them","other",3060,450,"King in whose palace the Pandavas hid for one year. Father of Uttara, Abhimanyu's wife.",null,null,["~Sudeshna"],["uttara"]],
+["virata","Virata","King who sheltered them","other",3060,450,"King of Matsya in whose palace the Pandavas hid for one year. Father of Princess Uttara, Abhimanyu's wife, and of Prince Uttara.",null,null,["sudeshna"],["uttara","uttara-kumara","shankha"]],
 ["ekalavya","Ekalavya","The self-taught archer","other",180,630,"Refused by Drona, he taught himself before Drona's statue — then gave his thumb as guru-dakshina.","~Hiranyadhanus",null,[],[]],
 ["ashvatthama","Ashvatthama","Drona's son","other",450,630,"Son of Drona and Kripi, born with a gem on his forehead.","drona","kripi",[],[]],
-["shakuni","Shakuni","Prince of Gandhara","kaurava",630,630,"Gandhari's brother. His dice game changed the family's fate forever.","~Subala",null,[],[]],
-["gandhari","Gandhari","Queen of Hastinapura","kaurava",810,630,"Blindfolded herself for life to share her husband's darkness. Mother of the hundred Kauravas.","~Subala",null,["dhritarashtra"],["duryodhana","dushasana","vikarna","dushala","kaurava-brothers"]],
+["shakuni","Shakuni","Prince of Gandhara","kaurava",630,630,"Gandhari's brother. His dice game changed the family's fate forever.","subala",null,[],[]],
+["gandhari","Gandhari","Queen of Hastinapura","kaurava",810,630,"Blindfolded herself for life to share her husband's darkness. Mother of the hundred Kauravas.","subala",null,["dhritarashtra"],["duryodhana","dushasana","vikarna","dushala","kaurava-brothers"]],
 ["dhritarashtra","Dhritarashtra","The blind king","elder",990,630,"Born blind, so the throne passed to Pandu — then back to him. Father of the Kauravas.","vyasa","ambika",["gandhari"],["duryodhana","dushasana","vikarna","dushala","kaurava-brothers","yuyutsu"]],
 ["pandu","Pandu","King of Hastinapura","elder",1170,630,"Cursed to die if he embraced a wife, he asked Kunti to call the gods. Father of the five Pandavas.","vyasa","ambalika",["kunti","madri"],["yudhishthira","bhima","arjuna","nakula","sahadeva"]],
-["kunti","Kunti","Mother of the Pandavas","pandava",1350,630,"Called the gods by a boon and became mother of Yudhishthira, Bhima and Arjuna. Before marriage she bore Karna — her lifelong secret.","~Shurasena","~Marisha",["pandu"],["karna","yudhishthira","bhima","arjuna"]],
+["kunti","Kunti","Mother of the Pandavas","pandava",1350,630,"Born Pritha, daughter of Shura, given in adoption to King Kuntibhoja. By a boon she called the gods and became mother of Yudhishthira, Bhima and Arjuna. Before marriage she bore Karna — her lifelong secret.","shura",null,["pandu"],["karna","yudhishthira","bhima","arjuna"]],
 ["madri","Madri","Pandu's second wife","pandava",1530,630,"Princess of Madra, sister of Shalya. By Kunti's boon, mother of the twins Nakula and Sahadeva.","~Madra king",null,["pandu"],["nakula","sahadeva"]],
-["vidura","Vidura","The wise minister","elder",1710,630,"Half-brother of Dhritarashtra and Pandu. The wisest, fairest voice in the court.","vyasa","parishrami",["~Sulabha"],[]],
-["drupada","Drupada","King of Panchala","other",1890,630,"Father of Draupadi, Dhrishtadyumna and Shikhandi. Old friend, then rival, of Drona.","~Prishata",null,[],["draupadi","dhrishtadyumna","shikhandi"]],
-["balarama","Balarama","Krishna's elder brother","krishna",2160,630,"Krishna's elder brother, master of the plough and mace. Teacher of both Bhima and Duryodhana.","vasudeva","rohini",["~Revati"],[]],
-["krishna","Krishna","Guide of the Pandavas","krishna",2340,630,"Cousin of the Pandavas, charioteer of Arjuna, voice of the Gita on the battlefield.","vasudeva","devaki",["~Rukmini","~Satyabhama"],["~Pradyumna"]],
+["vidura","Vidura","The wise minister","elder",1710,630,"Half-brother of Dhritarashtra and Pandu. The wisest, fairest voice in the court. He married a daughter of King Devaka; their sons are not named.","vyasa","parishrami",["~Daughter of King Devaka"],["~Sons (unnamed)"]],
+["drupada","Drupada","King of Panchala","other",1890,630,"Father of Draupadi, Dhrishtadyumna, Shikhandi, Yudhamanyu and Uttamaujas. Old friend, then rival, of Drona.","~Prishata",null,[],["draupadi","dhrishtadyumna","shikhandi","yudhamanyu","uttamaujas"]],
+["balarama","Balarama","Krishna's elder brother","krishna",2160,630,"Krishna's elder brother, son of Vasudeva and Rohini, master of the plough and mace. Teacher of both Bhima and Duryodhana.","vasudeva","rohini",["revati"],[]],
+["krishna","Krishna","Guide of the Pandavas","krishna",2340,630,"Son of Vasudeva and Devaki, raised in Gokul by foster parents Nanda and Yashoda. Cousin of the Pandavas, charioteer of Arjuna, voice of the Gita.","vasudeva","devaki",["rukmini","satyabhama","jambavati"],["pradyumna","samba"]],
 ["satyaki","Satyaki","Yadava warrior","krishna",2700,630,"Yadava warrior and Arjuna's student. He fought bravely on the Pandava side.","~Satyaka",null,[],[]],
 ["kritavarma","Kritavarma","Yadava warrior","krishna",2880,630,"Yadava warrior who fought on the Kaurava side. One of the few who survived the war.","~Hridika",null,[],[]],
 ["dhrishtadyumna","Dhrishtadyumna","Pandava commander","pandava",3060,630,"Son of Drupada, brother of Draupadi, born from fire to kill Drona. Commander of the Pandava army.","drupada",null,[],[]],
-["karna","Karna","The generous warrior","kaurava",180,810,"Born to Kunti and Surya, raised by Adhiratha and Radha. Duryodhana's dearest friend — and the Pandavas' elder brother.","adhiratha","radha",["~Vrushali"],["~Vrishasena"]],
-["kaurava-brothers","The other brothers","Of the hundred Kauravas","kaurava",380,810,"The rest of Dhritarashtra and Gandhari's hundred sons, born from a divided blessing.","dhritarashtra","gandhari",[],[]],
-["duryodhana","Duryodhana","Eldest Kaurava","kaurava",580,810,"Eldest of the hundred Kauravas. His refusal to share the kingdom led to the great war.","dhritarashtra","gandhari",["~Bhanumati"],["~Lakshmana"]],
+["karna","Karna","The generous warrior","kaurava",180,810,"Born to Kunti and Surya, raised by foster parents Adhiratha and Radha. Duryodhana's dearest friend — and the Pandavas' elder brother. The Critical Edition does not name his wives.","adhiratha","radha",["vrushali","supriya"],["vrishasena","sushena"]],
+["kaurava-brothers","The other brothers","Of the hundred Kauravas","kaurava",380,810,"The rest of Dhritarashtra and Gandhari's hundred sons. The Adi Parva names them all — among them Dusshala's brothers Durmarshana, Durmukha, Dushkarna, Vivimshati, Chitrasena, Vikarna and many more.","dhritarashtra","gandhari",[],[]],
+["duryodhana","Duryodhana","Eldest Kaurava","kaurava",580,810,"Eldest of the hundred Kauravas. His refusal to share the kingdom led to the great war. The epic does not name his wife; later tradition calls her Bhanumati.","dhritarashtra","gandhari",["bhanumati"],["lakshmana-kumara","lakshmanaa"]],
 ["dushasana","Dushasana","Second Kaurava","kaurava",760,810,"Duryodhana's younger brother, who dragged Draupadi into the court.","dhritarashtra","gandhari",[],[]],
 ["vikarna","Vikarna","The fair Kaurava","kaurava",940,810,"The one Kaurava who spoke up for Draupadi in the dice hall.","dhritarashtra","gandhari",[],[]],
-["dushala","Dushala","Sister of the Kauravas","kaurava",1120,810,"Only sister of the hundred Kauravas. Married Jayadratha, king of Sindhu.","dhritarashtra","gandhari",["jayadratha"],["~Suratha"]],
-["yudhishthira","Yudhishthira","Eldest Pandava","pandava",1300,810,"Son of Kunti and Dharma, god of righteousness. Known for never lying.","pandu","kunti",["draupadi","~Devika"],["~Yaundheya"]],
-["bhima","Bhima","Second Pandava","pandava",1480,810,"Son of Kunti and Vayu, god of wind. The strongest of the five, with a giant's appetite and heart.","pandu","kunti",["draupadi","hidimbi","~Valandhara"],["ghatotkacha","~Sutasoma"]],
-["arjuna","Arjuna","Third Pandava","pandava",1660,810,"Son of Kunti and Indra, king of gods. The great archer who heard the Gita from Krishna.","pandu","kunti",["draupadi","subhadra","ulupi","chitrangada-wife"],["abhimanyu","babruvahana"]],
-["nakula","Nakula","Fourth Pandava","pandava",1840,810,"Twin son of Madri and the Ashvins. The most handsome of the brothers, master of horses.","pandu","madri",["draupadi","~Karenumati"],["~Shatanika"]],
-["sahadeva","Sahadeva","Youngest Pandava","pandava",2020,810,"Twin son of Madri and the Ashvins. Quiet, wise, and knew the future.","pandu","madri",["draupadi","~Vijaya"],["~Shrutasena"]],
+["dushala","Dushala","Sister of the Kauravas","kaurava",1120,810,"Only sister of the hundred Kauravas. Married Jayadratha, king of Sindhu.","dhritarashtra","gandhari",["jayadratha"],["suratha"]],
+["yudhishthira","Yudhishthira","Eldest Pandava","pandava",1300,810,"Son of Kunti; his divine father is Dharma, god of righteousness, and Pandu is his legal father. Known for never lying.","pandu","kunti",["draupadi","devika"],["prativindhya","yaudheya"]],
+["bhima","Bhima","Second Pandava","pandava",1480,810,"Son of Kunti; his divine father is Vayu, god of wind, and Pandu is his legal father. The strongest of the five.","pandu","kunti",["draupadi","hidimbi","valandhara"],["ghatotkacha","sutasoma","sarvaga"]],
+["arjuna","Arjuna","Third Pandava","pandava",1660,810,"Son of Kunti; his divine father is Indra, king of gods, and Pandu is his legal father. The great archer who heard the Gita from Krishna.","pandu","kunti",["draupadi","subhadra","ulupi","chitrangada-wife"],["abhimanyu","babruvahana","shrutakirti","iravan"]],
+["nakula","Nakula","Fourth Pandava","pandava",1840,810,"Twin son of Madri; his divine fathers are the Ashvins, and Pandu is his legal father. Master of horses.","pandu","madri",["draupadi","karenumati"],["shatanika","niramitra"]],
+["sahadeva","Sahadeva","Youngest Pandava","pandava",2020,810,"Twin son of Madri; his divine fathers are the Ashvins, and Pandu is his legal father. Quiet and wise.","pandu","madri",["draupadi","vijaya"],["shrutakarman","suhotra"]],
 ["shikhandi","Shikhandi","Amba reborn","pandava",2700,810,"Amba reborn as Drupada's child. Bhishma would not fight Shikhandi — and that became the cause of his fall.","drupada",null,[],[]],
-["ulupi","Ulupi","Naga princess, Arjuna's wife","pandava",2880,810,"Naga princess who married Arjuna during his exile. Mother of Iravan. She later brought Arjuna back to life.","~Kauravya",null,["arjuna"],["~Iravan"]],
+["ulupi","Ulupi","Naga princess, Arjuna's wife","pandava",2880,810,"Naga princess who married Arjuna during his exile. Mother of Iravan. She later brought Arjuna back to life.","~Kauravya",null,["arjuna"],["iravan"]],
 ["chitrangada-wife","Chitrangada","Arjuna's wife · Manipur","pandava",3060,810,"Princess of Manipur who married Arjuna during his exile. Mother of Babruvahana. Not the king Chitrangada of Hastinapura.","~Chitravahana",null,["arjuna"],["babruvahana"]],
 ["yuyutsu","Yuyutsu","The brother who switched sides","kaurava",580,990,"Dhritarashtra's son by a palace maid. The one Kaurava brother who fought for the Pandavas — and survived.","dhritarashtra","~A palace maid",[],[]],
-["jayadratha","Jayadratha","King of Sindhu","kaurava",1120,990,"Husband of Dushala. He held back four Pandavas on the day Abhimanyu fell.","~Vriddhakshatra",null,["dushala"],["~Suratha"]],
+["jayadratha","Jayadratha","King of Sindhu","kaurava",1120,990,"Husband of Dushala. He held back four Pandavas on the day Abhimanyu fell.","~Vriddhakshatra",null,["dushala"],["suratha"]],
 ["hidimbi","Hidimbi","Rakshasa princess","pandava",1400,990,"Wife of Bhima, mother of Ghatotkacha. She waited for him in the forest for years.",null,null,["bhima"],["ghatotkacha"]],
-["draupadi","Draupadi","Queen of the Pandavas","pandava",1660,990,"Born from Drupada's sacrificial fire. Wife of all five Pandavas, mother of the Upapandavas.","drupada",null,["yudhishthira","bhima","arjuna","nakula","sahadeva"],["upapandavas"]],
+["draupadi","Draupadi","Queen of the Pandavas","pandava",1660,990,"Born from Drupada's sacrificial fire. Wife of all five Pandavas, mother of the Upapandavas.","drupada",null,["yudhishthira","bhima","arjuna","nakula","sahadeva"],["upapandavas","prativindhya","sutasoma","shrutakirti","shatanika","shrutakarman"]],
 ["subhadra","Subhadra","Krishna's sister","pandava",1920,990,"Sister of Krishna and Balarama. Wife of Arjuna, mother of Abhimanyu.","vasudeva","rohini",["arjuna"],["abhimanyu"]],
 ["barbarika","Barbarika","Folk legend · Ghatotkacha's son","pandava",2700,990,"In folk tales, Ghatotkacha's son, so powerful that Krishna asked for his head before the war, so the fight stayed fair.","ghatotkacha","~Ahilawati",[],[]],
 ["babruvahana","Babruvahana","Arjuna's son, king of Manipur","pandava",2880,990,"Son of Arjuna and Chitrangada. He once killed Arjuna in battle, not knowing him — Ulupi brought Arjuna back.","arjuna","chitrangada-wife",[],[]],
 ["ghatotkacha","Ghatotkacha","Bhima's son","pandava",1400,1170,"Son of Bhima and Hidimbi. His sacrifice in the war saved Arjuna's life.","bhima","hidimbi",["~Ahilawati"],["barbarika"]],
-["upapandavas","Upapandavas","Draupadi's five sons","pandava",1660,1170,"Draupadi's five sons, one by each Pandava: Prativindhya, Sutasoma, Shrutakarma, Shatanika and Shrutasena.",null,"draupadi",[],[]],
+["upapandavas","Upapandavas","Draupadi's five sons","pandava",1660,1170,"Draupadi's five sons, one by each Pandava: Prativindhya, Sutasoma, Shrutakirti, Shatanika and Shrutakarman. Tap each name below in Connected people.",null,"draupadi",[],[]],
 ["abhimanyu","Abhimanyu","Arjuna's son","pandava",1920,1170,"Son of Arjuna and Subhadra. At sixteen he broke into the Chakravyuha alone and fell a hero.","arjuna","subhadra",["uttara"],["parikshit"]],
-["uttara","Uttara","Princess of Virata","pandava",2100,1170,"Daughter of King Virata, wife of Abhimanyu, mother of Parikshit.","virata","~Sudeshna",["abhimanyu"],["parikshit"]],
+["uttara","Uttara","Princess of Virata","pandava",2100,1170,"Daughter of King Virata and Queen Sudeshna, wife of Abhimanyu, mother of Parikshit.","virata","sudeshna",["abhimanyu"],["parikshit"]],
 ["parikshit","Parikshit","The next king","pandava",2010,1350,"Son of Abhimanyu and Uttara, saved in the womb by Krishna. He carried the Kuru line forward.","abhimanyu","uttara",["~Madravati"],["janamejaya"]],
-["janamejaya","Janamejaya","Parikshit's son","pandava",2010,1530,"Son of Parikshit. The Mahabharata story was first told in full at his court.","parikshit","~Madravati",[],[]]
+["pratipa", "Pratipa", "Father of Shantanu", "elder", 3300, -90, "King of Hastinapura, father of Devapi, Bahlika and Shantanu. Devapi became a hermit, so Shantanu became king.", null, null, ["~Sunanda"], ["devapi", "bahlika", "shantanu"]],
+["devapi", "Devapi", "Shantanu's elder brother", "elder", 3480, -90, "Eldest son of Pratipa. He left the kingdom and became a hermit, so Shantanu became king.", "pratipa", "~Sunanda", [], []],
+["bahlika", "Bahlika", "Shantanu's brother", "elder", 3660, -90, "Son of Pratipa, brother of Shantanu. Father of Somadatta; his line fought on the Kaurava side.", "pratipa", "~Sunanda", [], ["somadatta"]],
+["somadatta", "Somadatta", "Bahlika's son", "kaurava", 3840, -90, "Son of Bahlika, father of Bhuri, Bhurishravas and Shala.", "bahlika", null, [], ["bhurishravas", "~Bhuri", "~Shala"]],
+["bhurishravas", "Bhurishravas", "Somadatta's son", "kaurava", 4020, -90, "Son of Somadatta, a great Kaurava warrior killed by Satyaki on the fourteenth day.", "somadatta", null, [], []],
+["shura", "Shura", "Kunti & Vasudeva's father", "krishna", 4200, -90, "Yadava chief, father of Vasudeva and of Kunti (born Pritha). Grandfather of Krishna and of the Pandavas.", null, null, [], ["vasudeva", "kunti"]],
+["kuntibhoja", "Kuntibhoja", "Kunti's adoptive father", "other", 4380, -90, "King who adopted Kunti (born Pritha, daughter of Shura) and raised her; she is named Kunti after him.", null, null, [], ["kunti"]],
+["nanda", "Nanda", "Krishna's foster father", "krishna", 4560, -90, "Cowherd chief of Gokul who raised Krishna as his own son. Foster father — Vasudeva is Krishna's birth father.", null, null, ["yashoda"], ["krishna"]],
+["yashoda", "Yashoda", "Krishna's foster mother", "krishna", 4740, -90, "Wife of Nanda, who raised Krishna in Gokul. Foster mother — Devaki is Krishna's birth mother.", null, null, ["nanda"], ["krishna"]],
+["kamsa", "Kamsa", "Devaki's brother, tyrant of Mathura", "other", 3300, 90, "Brother of Devaki, tyrant king of Mathura who imprisoned Vasudeva and Devaki. Killed by Krishna.", "~Ugrasena", null, [], []],
+["rukmini", "Rukmini", "Krishna's chief queen", "krishna", 3480, 90, "Princess of Vidarbha, Krishna's chief queen, mother of Pradyumna.", "~Bhishmaka", null, ["krishna"], ["pradyumna"]],
+["satyabhama", "Satyabhama", "Krishna's queen", "krishna", 3660, 90, "Daughter of Satrajit, queen of Krishna.", "~Satrajit", null, ["krishna"], []],
+["jambavati", "Jambavati", "Krishna's queen", "krishna", 3840, 90, "Daughter of Jambavan, queen of Krishna, mother of Samba.", "~Jambavan", null, ["krishna"], ["samba"]],
+["pradyumna", "Pradyumna", "Krishna & Rukmini's son", "krishna", 4020, 90, "Eldest son of Krishna and Rukmini, father of Aniruddha.", "krishna", "rukmini", ["~Mayavati"], ["~Aniruddha"]],
+["samba", "Samba", "Krishna & Jambavati's son", "krishna", 4200, 90, "Son of Krishna and Jambavati. He married Lakshmanaa, Duryodhana's daughter.", "krishna", "jambavati", ["lakshmanaa"], []],
+["revati", "Revati", "Balarama's wife", "krishna", 4380, 90, "Daughter of King Kakudmi, wife of Balarama.", "~Kakudmi", null, ["balarama"], []],
+["bhanumati", "Bhanumati", "Duryodhana's wife · later tradition", "kaurava", 4560, 90, "The Mahabharata does not name Duryodhana's wife — it calls her Lakshmana's mother. The name Bhanumati comes from later plays and retellings.", null, null, ["duryodhana"], ["lakshmana-kumara", "lakshmanaa"]],
+["lakshmana-kumara", "Lakshmana", "Duryodhana's son", "kaurava", 4740, 90, "Son of Duryodhana. Killed by Abhimanyu in the Chakravyuha.", "duryodhana", "bhanumati", [], []],
+["lakshmanaa", "Lakshmanaa", "Duryodhana's daughter", "kaurava", 3300, 270, "Daughter of Duryodhana. She married Samba, Krishna's son.", "duryodhana", "bhanumati", ["samba"], []],
+["devika", "Devika", "Yudhishthira's wife", "pandava", 3480, 270, "Princess of the Shaivya people, wife of Yudhishthira, mother of Yaudheya.", "~Govasana", null, ["yudhishthira"], ["yaudheya"]],
+["valandhara", "Valandhara", "Bhima's wife", "pandava", 3660, 270, "Princess of Kashi, wife of Bhima, mother of Sarvaga.", "~King of Kashi", null, ["bhima"], ["sarvaga"]],
+["karenumati", "Karenumati", "Nakula's wife", "pandava", 3840, 270, "Princess of Chedi, wife of Nakula, mother of Niramitra.", null, null, ["nakula"], ["niramitra"]],
+["vijaya", "Vijaya", "Sahadeva's wife", "pandava", 4020, 270, "Princess of Madra, daughter of Dyutimat, wife of Sahadeva, mother of Suhotra.", "~Dyutimat", null, ["sahadeva"], ["suhotra"]],
+["prativindhya", "Prativindhya", "Yudhishthira & Draupadi's son", "pandava", 4200, 270, "Eldest Upapandava, son of Yudhishthira and Draupadi.", "yudhishthira", "draupadi", [], []],
+["sutasoma", "Sutasoma", "Bhima & Draupadi's son", "pandava", 4380, 270, "Upapandava, son of Bhima and Draupadi.", "bhima", "draupadi", [], []],
+["shrutakirti", "Shrutakirti", "Arjuna & Draupadi's son", "pandava", 4560, 270, "Upapandava, son of Arjuna and Draupadi.", "arjuna", "draupadi", [], []],
+["shatanika", "Shatanika", "Nakula & Draupadi's son", "pandava", 4740, 270, "Upapandava, son of Nakula and Draupadi.", "nakula", "draupadi", [], []],
+["shrutakarman", "Shrutakarman", "Sahadeva & Draupadi's son", "pandava", 3300, 450, "Youngest Upapandava, son of Sahadeva and Draupadi.", "sahadeva", "draupadi", [], []],
+["yaudheya", "Yaudheya", "Yudhishthira & Devika's son", "pandava", 3480, 450, "Son of Yudhishthira and Devika.", "yudhishthira", "devika", [], []],
+["sarvaga", "Sarvaga", "Bhima & Valandhara's son", "pandava", 3660, 450, "Son of Bhima and Valandhara.", "bhima", "valandhara", [], []],
+["niramitra", "Niramitra", "Nakula & Karenumati's son", "pandava", 3840, 450, "Son of Nakula and Karenumati.", "nakula", "karenumati", [], []],
+["suhotra", "Suhotra", "Sahadeva & Vijaya's son", "pandava", 4020, 450, "Son of Sahadeva and Vijaya.", "sahadeva", "vijaya", [], []],
+["iravan", "Iravan", "Arjuna & Ulupi's son", "pandava", 4200, 450, "Son of Arjuna and the Naga princess Ulupi. He fell in the great war.", "arjuna", "ulupi", [], []],
+["vrushali", "Vrushali", "Karna's wife · name from later tradition", "kaurava", 4380, 450, "The Critical Edition does not name Karna's wives. Later tradition names his first wife Vrushali, chosen by Adhiratha.", null, null, ["karna"], ["vrishasena", "sushena"]],
+["supriya", "Supriya", "Karna's wife · later tradition", "kaurava", 4560, 450, "Named in later secondary tradition as Karna's second wife. The Critical Edition does not name Karna's wives.", null, null, ["karna"], []],
+["vrishasena", "Vrishasena", "Karna's son", "kaurava", 4740, 450, "Son of Karna, a brave warrior killed by Arjuna.", "karna", "vrushali", [], []],
+["sushena", "Sushena", "Karna's son", "kaurava", 3300, 630, "Son of Karna, killed in the great war.", "karna", "vrushali", [], []],
+["bharadvaja", "Bharadvaja", "Drona's father", "other", 3480, 630, "Great sage, father of Drona.", null, null, [], ["drona"]],
+["sudeshna", "Sudeshna", "Queen of Matsya", "other", 3660, 630, "Wife of King Virata, mother of Prince Uttara and Princess Uttara. Draupadi served her as Sairandhri during the year of hiding.", null, null, ["virata"], ["uttara", "uttara-kumara"]],
+["uttara-kumara", "Uttara", "Prince of Matsya", "other", 3840, 630, "Son of Virata and Sudeshna, brother of Princess Uttara. Arjuna, as Brihannala, drove his chariot in the cattle raid.", "virata", "sudeshna", [], []],
+["shankha", "Shankha", "Prince of Matsya", "other", 4020, 630, "Son of King Virata, brother of Prince Uttara and Princess Uttara.", "virata", null, [], []],
+["bhagadatta", "Bhagadatta", "King of Pragjyotisha", "kaurava", 4200, 630, "Son of Narakasura, king of Pragjyotisha, famed for his elephant Supratika. He fought for the Kauravas.", "~Narakasura", null, [], []],
+["sudakshina", "Sudakshina", "King of Kamboja", "kaurava", 4380, 630, "King of Kamboja who fought on the Kaurava side in the great war.", null, null, [], []],
+["jarasandha", "Jarasandha", "King of Magadha", "other", 4560, 630, "Powerful king of Magadha, enemy of Krishna, killed by Bhima in a wrestling duel.", "~Brihadratha", null, [], ["~Sahadeva of Magadha"]],
+["shishupala", "Shishupala", "King of Chedi", "other", 4740, 630, "King of Chedi, cousin of Krishna, killed by Krishna at Yudhishthira's Rajasuya sacrifice.", "~Damaghosh", null, [], ["dhrishtaketu"]],
+["dhrishtaketu", "Dhrishtaketu", "King of Chedi", "pandava", 3300, 810, "Son of Shishupala, king of Chedi, who fought on the Pandava side.", "shishupala", null, [], []],
+["dharma", "Dharma", "God of righteousness", "other", 3480, 810, "Divine father of Yudhishthira by Kunti's boon. Pandu is Yudhishthira's legal father.", null, null, [], ["yudhishthira"]],
+["vayu", "Vayu", "God of wind", "other", 3660, 810, "Divine father of Bhima by Kunti's boon. Pandu is Bhima's legal father.", null, null, [], ["bhima"]],
+["indra", "Indra", "King of the gods", "other", 3840, 810, "Divine father of Arjuna by Kunti's boon. Pandu is Arjuna's legal father.", null, null, [], ["arjuna"]],
+["ashvins", "The Ashvins", "Twin gods", "other", 4020, 810, "Divine fathers of the twins Nakula and Sahadeva by Kunti's boon given to Madri. Pandu is their legal father.", null, null, [], ["nakula", "sahadeva"]],
+["suratha", "Suratha", "Dushala & Jayadratha's son", "kaurava", 4200, 810, "Son of Dushala and Jayadratha.", "jayadratha", "dushala", [], []],
+["kashiraja", "Kashiraja", "King of Kashi", "elder", 4380, 810, "King of Kashi, father of Amba, Ambika and Ambalika.", null, null, [], ["amba", "ambika", "ambalika"]],
+["subala", "Subala", "King of Gandhara", "kaurava", 4560, 810, "King of Gandhara, father of Gandhari and Shakuni.", null, null, [], ["gandhari", "shakuni"]],
+["chekitana", "Chekitana", "Yadava warrior", "pandava", 4740, 810, "Yadava warrior who fought on the Pandava side.", null, null, [], []],
+["yudhamanyu", "Yudhamanyu", "Prince of Panchala", "pandava", 3300, 990, "Son of Drupada, brother of Draupadi and Dhrishtadyumna, a Pandava warrior.", "drupada", null, [], []],
+["uttamaujas", "Uttamaujas", "Prince of Panchala", "pandava", 3480, 990, "Son of Drupada, a Pandava warrior.", "drupada", null, [], []],
+["janamejaya","Janamejaya","Parikshit's son","pandava",2010,1530,"Son of Parikshit and Madravati. The Mahabharata story was first told in full at his court.","parikshit","~Madravati",["~Vapushtama"],["~Shatanika II"]]
 ];
 /* dashed = blessed / adopted / many generations later */
 var DASHED={"pandu>yudhishthira":1,"pandu>bhima":1,"pandu>arjuna":1,"pandu>nakula":1,"pandu>sahadeva":1,
-"adhiratha>karna":1,"radha>karna":1,"yayati>bharata":1,"bharata>kuru":1,"kuru>shantanu":1};
+"adhiratha>karna":1,"radha>karna":1,"dharma>yudhishthira":1,"vayu>bhima":1,"indra>arjuna":1,"ashvins>nakula":1,"ashvins>sahadeva":1,"nanda>krishna":1,"yashoda>krishna":1,"kuntibhoja>kunti":1};
 /* special bonds drawn dashed, shown as "Connected to" */
 var EXTRA=[["kunti","karna"],["surya","karna"],["drona","ekalavya"],["kripa","kripi"],
 ["shakuni","gandhari"],["shalya","madri"],["sanjaya","dhritarashtra"],["satyaki","arjuna"],
-["kritavarma","krishna"],["dhrishtadyumna","draupadi"],["shikhandi","amba"]];
+["kritavarma","krishna"],["dhrishtadyumna","draupadi"],["shikhandi","amba"],["kamsa","devaki"],["shishupala","krishna"],["jarasandha","krishna"],["bhagadatta","duryodhana"],["sudakshina","duryodhana"]];
 var LABELS=[["The teachers",270,360,"#a99e86"],["Krishna's family",2160,360,"#9dbfdd"],
-["Connected people",2880,360,"#a99e86"]];
+["Connected people",2880,360,"#a99e86"],["More family & kings — search any name",4020,-200,"#c9a24b"]];
 var GENS=[["Ancestors",-90,["elders","full","home"]],
 ["Great-grandparents",90,["elders","full","home"]],
 ["Grandparents",270,["elders","full","home","kaurava"]],
@@ -347,16 +413,20 @@ var GENS=[["Ancestors",-90,["elders","full","home"]],
 ["Children",1170,["pandava","full","home"]],
 ["Next king",1350,["pandava","full","home"]],
 ["After them",1530,["pandava","full","home"]]];
-var CONNECTED=[["Teachers & students",["drona","kripa","ekalavya","ashvatthama"]],
-["Krishna's family",["krishna","balarama","vasudeva","devaki","rohini","satyaki","kritavarma"]],
-["Kings & warriors",["drupada","dhrishtadyumna","shikhandi","virata","shalya","sanjaya","shakuni"]],
+var CONNECTED=[["Elders & ancestors",["pratipa","devapi","bahlika","somadatta","bhurishravas","kashiraja","subala","bharadvaja"]],
+["Teachers & students",["drona","kripa","ekalavya","ashvatthama"]],
+["Krishna's family",["krishna","balarama","vasudeva","devaki","rohini","shura","nanda","yashoda","kamsa","rukmini","satyabhama","jambavati","pradyumna","samba","revati","satyaki","kritavarma"]],
+["Pandava wives & sons",["devika","valandhara","karenumati","vijaya","prativindhya","sutasoma","shrutakirti","shatanika","shrutakarman","yaudheya","sarvaga","niramitra","suhotra","iravan"]],
+["Kaurava & Karna family",["bhanumati","lakshmana-kumara","lakshmanaa","vrushali","supriya","vrishasena","sushena","suratha"]],
+["Kings & warriors",["drupada","dhrishtadyumna","shikhandi","yudhamanyu","uttamaujas","virata","sudeshna","uttara-kumara","shankha","shalya","sanjaya","shakuni","bhagadatta","sudakshina","jarasandha","shishupala","dhrishtaketu","chekitana"]],
+["Divine fathers",["dharma","vayu","indra","ashvins","surya"]],
 ["Arjuna's other family",["ulupi","chitrangada-wife","babruvahana","barbarika"]]];
 var VIEW_SETS={
 pandava:["pandu","kunti","madri","yudhishthira","bhima","arjuna","nakula","sahadeva","draupadi",
 "subhadra","hidimbi","ghatotkacha","upapandavas","abhimanyu","uttara","parikshit","janamejaya","krishna","drupada"],
 kaurava:["dhritarashtra","gandhari","shakuni","duryodhana","dushasana","vikarna","dushala",
 "kaurava-brothers","yuyutsu","jayadratha","karna","adhiratha","radha","surya","kunti"],
-elders:["yayati","bharata","kuru","ganga","shantanu","satyavati","parashara","bhishma","chitrangada",
+elders:["pratipa","bahlika","yayati","bharata","kuru","ganga","shantanu","satyavati","parashara","bhishma","chitrangada",
 "vichitravirya","vyasa","amba","ambika","ambalika","parishrami","dhritarashtra","pandu","vidura",
 "gandhari","kunti","madri"]};
 var byId={},i,p;
@@ -411,7 +481,7 @@ function headerH(){return document.querySelector("header").offsetHeight;}
 function fit(x0,y0,x1,y1,animate,minScale){
   var W=innerWidth,H=innerHeight,top=Math.min(headerH(),H*0.42);
   var s=Math.min(W/(x1-x0),Math.max(120,H-top-30)/(y1-y0));
-  s=Math.max(minScale||0.1,Math.min(s,1.15));
+  s=Math.max(minScale||0.04,Math.min(s,1.15));
   var ntx=(W-(x1-x0)*s)/2-x0*s, nty=top+((H-top)-(y1-y0)*s)/2-y0*s;
   if(!animate||matchMedia("(prefers-reduced-motion: reduce)").matches){
     scale=s;tx=ntx;ty=nty;apply();return;}
@@ -421,7 +491,7 @@ function fit(x0,y0,x1,y1,animate,minScale){
     scale=s0+(s-s0)*k;tx=x_0+(ntx-x_0)*k;ty=y_0+(nty-y_0)*k;apply();
     if(k<1)anim=requestAnimationFrame(step);})(t0);
 }
-var VIEWS={full:[60,-200,3180,1640],home:[60,-200,3180,1640],connected:[60,-200,3180,1640],
+var VIEWS={full:[60,-260,5000,1640],home:[60,-260,5000,1640],connected:[60,-260,5000,1640],
 pandava:[1060,520,2480,1640],kaurava:[60,170,1460,1090],elders:[620,-200,1820,730]};
 var curView="home",prevView="home";
 function applyVisibility(){
@@ -455,9 +525,15 @@ document.querySelectorAll("[data-view-btn]").forEach(function(b){
   b.addEventListener("click",function(){setView(b.dataset.viewBtn,true);});});
 document.querySelectorAll("[data-door]").forEach(function(b){
   b.addEventListener("click",function(){setView(b.dataset.door,true);});});
+document.getElementById("aboutBtn").addEventListener("click",function(){
+  document.getElementById("homePanel").hidden=true;
+  document.getElementById("aboutPanel").hidden=false;});
+document.getElementById("aboutBack").addEventListener("click",function(){
+  document.getElementById("aboutPanel").hidden=true;
+  document.getElementById("homePanel").hidden=false;});
 document.getElementById("connectedBack").addEventListener("click",function(){
   setView(prevView==="connected"?"home":prevView,true);});
-function zoomAt(cx,cy,f){var ns=Math.max(0.1,Math.min(2.2,scale*f));f=ns/scale;
+function zoomAt(cx,cy,f){var ns=Math.max(0.04,Math.min(2.2,scale*f));f=ns/scale;
   tx=cx-(cx-tx)*f;ty=cy-(cy-ty)*f;scale=ns;apply();}
 document.getElementById("zin").onclick=function(){zoomAt(innerWidth/2,innerHeight/2,1.3);};
 document.getElementById("zout").onclick=function(){zoomAt(innerWidth/2,innerHeight/2,1/1.3);};
@@ -605,6 +681,7 @@ results.addEventListener("click",function(e){
 document.addEventListener("click",function(e){
   if(!e.target.closest(".search"))results.classList.remove("open");});
 
+document.getElementById("countNote").textContent=P.length+" people · Tap any name. Close family stays bright, everyone else fades.";
 setView("home",false);
 var rsz;addEventListener("resize",function(){clearTimeout(rsz);
   rsz=setTimeout(function(){if(!selected)setView(curView,false);},180);});
